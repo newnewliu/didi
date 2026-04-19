@@ -1,13 +1,82 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
+}
+
+model Feedback {
+  id              String    @id @default(cuid())
+  passengerId     String
+  tripId          String    @unique
+  vehicleId       String
+
+  city            String
+  route           String
+  pickupLocation  String
+  dropoffLocation String
+
+  tripStartAt     DateTime
+  tripDuration    Int
+  tripDistance     Float
+  waitingTime     Int
+
+  rating          Int
+  content         String
+  weather         String?
+
+  l1Category      String?
+  l2Category      String?
+  l3Categories    String[]  @default([])
+  tags            String[]  @default([])
+  sentiment       String?
+  aiConfidence    Float?
+  aiReasoning     String?
+  aiAnalyzedAt    DateTime?
+
+  hasIncidentKeyword  Boolean @default(false)
+  isPending       Boolean   @default(false)
+
+  classifyLockedAt  DateTime?
+  classifyLockedBy  String?
+  classifyRetries   Int       @default(0)
+
+  createdAt       DateTime  @default(now())
+
+  @@index([city, route, createdAt])
+  @@index([rating])
+  @@index([vehicleId])
+  @@index([l1Category])
+  @@index([tags])
+  @@index([isPending])
+  @@index([aiAnalyzedAt])
+  @@index([classifyLockedAt])
+}
+
+model AIReport {
+  id            String   @id @default(cuid())
+  filterHash    String   @unique
+  reportType    String
+  filterDesc    String
+  feedbackCount Int
+  content       String
+  thinking      String?
+  modelUsed     String
+  tokensUsed    Int?
+  createdAt     DateTime @default(now())
+  expiresAt     DateTime
+}
+
+model AnalysisHistory {
+  id            String   @id @default(cuid())
+  filterParams  String
+  filterDesc    String
+  resultJson    String
+  totalMatched  Int
+  avgRating     Float
+  source        String
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
 }
